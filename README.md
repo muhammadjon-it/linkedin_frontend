@@ -348,7 +348,7 @@ git push -u origin feature/muhammadjon/profile
 7. Дождаться Code Review.
 8. Исправить замечания при необходимости.
 9. Получить Approve.
-10. Выполнить Merge.
+10. Выполнить Merge
 
 Автор Pull Request не может самостоятельно одобрить собственный запрос.
 

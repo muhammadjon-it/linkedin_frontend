@@ -41,6 +41,7 @@ export const experienceSchema = z.object({
 export const educationSchema = z.object({
   school: z.string().trim().min(1, "Enter a school."),
   degree: z.string().trim(),
+  fieldOfStudy: z.string().trim(),
   startDate: optionalDate,
   endDate: optionalDate,
   description: z.string().trim(),

@@ -8,57 +8,51 @@ import ProfilePhotoEditor from "@/components/profile/ProfilePhotoEditor";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useConnectionRequests, useConnections, useSendRequest, useSuggestions } from "@/hooks/useConnections";
+import { useConnectionStatus, useSendRequest } from "@/hooks/useConnections";
 import { getApiError } from "@/lib/axios";
 import { getProfilePhotoUrl } from "@/lib/utils";
+import type { ConnectionStatus } from "@/types/connection";
 import type { User } from "@/types/user";
 
 // Connection
-function ProfileActions({ userId }: { userId: string }) {
+function ProfileActions({ userId, status, loading, onRefresh }: {
+  userId: string;
+  status?: ConnectionStatus["status"];
+  loading: boolean;
+  onRefresh: () => void;
+}) {
   const messageHint = useId();
-  const connections = useConnections();
-  const requests = useConnectionRequests();
-  const suggestions = useSuggestions();
   const send = useSendRequest();
-  const connected = connections.data?.some(
-    (item) => item.senderId === userId || item.receiverId === userId,
-  );
-  const incoming = requests.data?.some((item) => item.senderId === userId);
-  const canConnect = suggestions.data?.some((user) => user.id === userId);
-  const loading = connections.isPending || requests.isPending || suggestions.isPending;
-  const statusError = connections.isError || requests.isError || suggestions.isError;
-
-  function checkAgain() {
-    void Promise.all([connections.refetch(), requests.refetch(), suggestions.refetch()]);
-  }
 
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        {connected ? (
+        {status === "accepted" ? (
           <Badge variant="secondary" className="h-9 rounded-full px-3 text-primary">
             <Check aria-hidden="true" /> Connected
           </Badge>
-        ) : incoming ? (
+        ) : status === "incoming" ? (
           <Link
             href="/network"
             className={buttonVariants({ variant: "outline", className: "h-10 rounded-full px-4 text-primary" })}
           >
             Review request
           </Link>
-        ) : send.isSuccess ? (
+        ) : status === "pending" ? (
           <Badge variant="secondary" className="h-9 rounded-full px-3 text-primary">
-            <Check aria-hidden="true" /> Request sent
+            Pending
           </Badge>
-        ) : canConnect ? (
-          <Button type="button" className="h-10 rounded-full px-4" disabled={send.isPending} onClick={() => send.mutate(userId)}>
+        ) : status === "declined" ? (
+          <Badge variant="secondary" className="h-9 rounded-full px-3 text-muted-foreground">
+            Declined
+          </Badge>
+        ) : status === "none" ? (
+          <Button type="button" className="h-10 rounded-full px-4" disabled={send.isPending} onClick={() => send.mutate(userId, { onError: onRefresh })}>
             <UserPlus aria-hidden="true" />
             {send.isPending ? "Sending…" : "Connect"}
           </Button>
         ) : loading ? (
           <Button variant="outline" className="h-10 rounded-full px-4" disabled>Checking connection…</Button>
-        ) : statusError ? (
-          <Button variant="outline" className="h-10 rounded-full px-4" onClick={checkAgain}>Retry connection status</Button>
         ) : (
           <Button variant="outline" className="h-10 rounded-full px-4" disabled>Connection unavailable</Button>
         )}
@@ -76,6 +70,12 @@ function ProfileActions({ userId }: { userId: string }) {
 export default function ProfileCard({ user, isOwner }: { user: User; isOwner: boolean }) {
   const name = user.firstName + " " + user.lastName;
   const initials = (user.firstName.charAt(0) + user.lastName.charAt(0)).toUpperCase();
+  const connection = useConnectionStatus(user.id);
+  const count = connection.data?.connectionsCount;
+
+  function refreshConnection() {
+    void connection.refetch();
+  }
 
   return (
     <section aria-labelledby="profile-name" className="isolate overflow-hidden rounded-2xl border border-border bg-card">
@@ -126,8 +126,26 @@ export default function ProfileCard({ user, isOwner }: { user: User; isOwner: bo
               <span className="min-w-0">{user.location}</span>
             </p>
           )}
+          {count !== undefined ? (
+            <p className="mt-2 text-sm font-semibold text-primary">
+              {count} {count === 1 ? "connection" : "connections"}
+            </p>
+          ) : connection.isError ? (
+            <Button type="button" variant="link" className="mt-2 p-0" onClick={refreshConnection}>
+              Retry connection status
+            </Button>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">Loading connections…</p>
+          )}
         </div>
-        {!isOwner && <ProfileActions userId={user.id} />}
+        {!isOwner && (
+          <ProfileActions
+            userId={user.id}
+            status={connection.data?.status}
+            loading={connection.isPending}
+            onRefresh={refreshConnection}
+          />
+        )}
       </div>
     </section>
   );

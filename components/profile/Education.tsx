@@ -20,6 +20,7 @@ import type { Education as EducationEntry, EducationInput } from "@/types/user";
 const fields = [
   { key: "school", label: "School", placeholder: "School or university" },
   { key: "degree", label: "Degree", placeholder: "Degree or qualification" },
+  { key: "fieldOfStudy", label: "Field of study", placeholder: "e.g. Computer Science" },
   { key: "startDate", label: "Start date", placeholder: "YYYY-MM" },
   { key: "endDate", label: "End date", placeholder: "Leave blank if ongoing" },
 ] as const;
@@ -30,7 +31,7 @@ export default function Education({ entries, isOwner }: { entries: EducationEntr
   const { add, remove } = useEducationActions();
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<EducationInput>({
     resolver: zodResolver(educationSchema),
-    defaultValues: { school: "", degree: "", startDate: "", endDate: "", description: "" },
+    defaultValues: { school: "", degree: "", fieldOfStudy: "", startDate: "", endDate: "", description: "" },
   });
 
   // Form
@@ -122,6 +123,7 @@ export default function Education({ entries, isOwner }: { entries: EducationEntr
               <div className="min-w-0 flex-1 wrap-anywhere">
                 <h3 className="font-semibold">{entry.school}</h3>
                 {entry.degree && <p className="mt-0.5 text-sm text-muted-foreground">{entry.degree}</p>}
+                {entry.fieldOfStudy && <p className="mt-0.5 text-sm text-muted-foreground">{entry.fieldOfStudy}</p>}
                 {(entry.startDate || entry.endDate) && (
                   <p className="mt-1 text-xs text-muted-foreground">
                     {entry.startDate ? entry.startDate + " – " + (entry.endDate || "Present") : "Until " + entry.endDate}

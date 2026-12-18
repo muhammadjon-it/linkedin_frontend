@@ -4,6 +4,7 @@ import {
   acceptConnectionRequest,
   declineConnectionRequest,
   getConnectionRequests,
+  getConnectionStatus,
   getConnections,
   removeConnection,
   sendConnectionRequest,
@@ -39,6 +40,16 @@ export function useConnectionRequests(enabled = true) {
     queryKey: ["connections", userId, "incoming"],
     queryFn: ({ signal }) => getConnectionRequests(signal),
     enabled: enabled && Boolean(userId),
+  });
+}
+
+export function useConnectionStatus(profileId: string) {
+  const userId = useAuthStore((state) => state.user?.id);
+
+  return useQuery({
+    queryKey: ["connections", userId, "status", profileId],
+    queryFn: ({ signal }) => getConnectionStatus(profileId, signal),
+    enabled: Boolean(userId && profileId),
   });
 }
 

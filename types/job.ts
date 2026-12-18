@@ -7,6 +7,7 @@ export interface Job {
   description: string;
   requirements: string[];
   createdAt: string;
+  applied: boolean;
 }
 
 export interface JobApplication {

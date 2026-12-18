@@ -23,9 +23,9 @@ function storeToken(token: string | null) {
 
   try {
     if (token) {
-      window.sessionStorage.setItem(tokenKey, token);
+      window.localStorage.setItem(tokenKey, token);
     } else {
-      window.sessionStorage.removeItem(tokenKey);
+      window.localStorage.removeItem(tokenKey);
     }
   } catch {
     // Unavailable
@@ -46,7 +46,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     let token = null;
 
     try {
-      token = window.sessionStorage.getItem(tokenKey);
+      token = window.localStorage.getItem(tokenKey);
+
+      // Migration
+      const previousToken = window.sessionStorage.getItem(tokenKey);
+      if (previousToken !== null) {
+        window.sessionStorage.removeItem(tokenKey);
+        if (!token) {
+          token = previousToken;
+          storeToken(token);
+        }
+      }
     } catch {
       // Unavailable
     }

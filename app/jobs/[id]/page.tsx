@@ -9,7 +9,7 @@ import ApplyDialog from "@/components/jobs/ApplyDialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAppliedJob, useJob } from "@/hooks/useJobs";
+import { useJob } from "@/hooks/useJobs";
 import { getApiError } from "@/lib/axios";
 
 export default function JobPage() {
@@ -30,7 +30,6 @@ export default function JobPage() {
 
 function JobContent({ id }: { id: string }) {
   const jobDetails = useJob(id);
-  const { data: applied = false } = useAppliedJob(id);
 
   if (jobDetails.isPending) {
     return (
@@ -94,13 +93,13 @@ function JobContent({ id }: { id: string }) {
         <aside className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
           <Card className="gap-4 rounded-2xl border border-border p-5 ring-0">
             <h2 className="text-lg font-semibold">Application</h2>
-            {applied && (
+            {job.applied && (
               <p role="status" className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
                 <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 You have applied for this job.
               </p>
             )}
-            <ApplyDialog key={job.id} job={job} applied={applied} />
+            <ApplyDialog key={job.id} job={job} applied={job.applied} />
           </Card>
         </aside>
 

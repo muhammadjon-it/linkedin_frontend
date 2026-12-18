@@ -5,12 +5,9 @@ import { Building2, ChevronRight, CircleCheck, MapPin } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { useAppliedJob } from "@/hooks/useJobs";
 import type { Job } from "@/types/job";
 
 export default function JobCard({ job }: { job: Job }) {
-  const { data: applied } = useAppliedJob(job.id);
-
   return (
     <Card className="h-full gap-0 rounded-2xl border border-border p-5 ring-0 sm:p-6">
       <div className="flex gap-4">
@@ -40,7 +37,7 @@ export default function JobCard({ job }: { job: Job }) {
 
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
         <Badge variant="secondary" className="h-6">{job.type}</Badge>
-        {applied && (
+        {job.applied && (
           <Badge className="h-6 border-emerald-200 bg-emerald-50 text-emerald-800">
             <CircleCheck aria-hidden="true" />
             Applied

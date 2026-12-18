@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { applyForJob, getJobById, getJobs } from "@/api/jobs";
 import { useAuthStore } from "@/store/authStore";
-import type { ApplicationInput } from "@/types/job";
+import type { ApplicationInput, Job } from "@/types/job";
 
 // Jobs
 export function useJobs() {
@@ -23,37 +23,6 @@ export function useJob(id: string) {
     queryKey: ["jobs", "detail", userId, id],
     queryFn: ({ signal }) => getJobById(id, signal),
     enabled: Boolean(userId && id),
-  });
-}
-
-// Storage
-function appliedQueryKey(userId: string, jobId: string) {
-  return ["jobs", "applied", userId, jobId];
-}
-
-function appliedStorageKey(userId: string, jobId: string) {
-  return "linkedin.jobs.applied:" + encodeURIComponent(userId) + ":" + encodeURIComponent(jobId);
-}
-
-export function useAppliedJob(jobId: string) {
-  const userId = useAuthStore((state) => state.user?.id ?? "");
-  const queryClient = useQueryClient();
-  const queryKey = appliedQueryKey(userId, jobId);
-
-  return useQuery({
-    queryKey,
-    enabled: Boolean(userId && jobId),
-    queryFn: () => {
-      if (queryClient.getQueryData<boolean>(queryKey)) {
-        return true;
-      }
-
-      try {
-        return window.localStorage.getItem(appliedStorageKey(userId, jobId)) === "true";
-      } catch {
-        return false;
-      }
-    },
   });
 }
 
@@ -85,13 +54,18 @@ export function useApplyForJob(jobId: string) {
         return;
       }
 
-      queryClient.setQueryData(appliedQueryKey(userId, jobId), true);
+      const listKey = ["jobs", "list", userId];
+      const detailKey = ["jobs", "detail", userId, jobId];
 
-      try {
-        window.localStorage.setItem(appliedStorageKey(userId, jobId), "true");
-      } catch {
-        // Cache
-      }
+      queryClient.setQueryData<Job[]>(listKey, (jobs) =>
+        jobs?.map((job) => job.id === jobId ? { ...job, applied: true } : job),
+      );
+      queryClient.setQueryData<Job>(detailKey, (job) => job && { ...job, applied: true });
+
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: listKey }),
+        queryClient.invalidateQueries({ queryKey: detailKey }),
+      ]);
     },
   });
 }

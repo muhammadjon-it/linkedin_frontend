@@ -2,7 +2,7 @@
 
 // Imports
 import Link from "next/link";
-import { Bell, MessageCircle, MessageSquare, ThumbsUp, UserPlus } from "lucide-react";
+import { Bell, MessageCircle, MessageSquare, Repeat2, ThumbsUp, UserPlus } from "lucide-react";
 import { formatDate, getImageUrl, getInitials } from "@/components/feed/helpers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Notification } from "@/types/notification";
@@ -18,6 +18,10 @@ function getInfo(item: Notification) {
 
   if (item.type === "comment") {
     return { text: "commented on your post", href: postHref, Icon: MessageCircle };
+  }
+
+  if (item.type === "repost") {
+    return { text: "reposted your post", href: postHref, Icon: Repeat2 };
   }
 
   if (item.type === "request") {

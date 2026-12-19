@@ -2,6 +2,7 @@
 
 // Imports
 import Link from "next/link";
+import { Bookmark } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuthStore } from "@/store/authStore";
@@ -37,6 +38,10 @@ export default function LeftSidebar() {
         {user.location && (
           <p className="text-xs text-muted-foreground">{user.location}</p>
         )}
+
+        <Link href="/saved" className="mt-2 flex w-full items-center gap-2 rounded-lg border-t border-border px-2 py-2 text-left text-sm font-medium hover:bg-muted">
+          <Bookmark className="size-4 text-primary" aria-hidden="true" /> Saved posts
+        </Link>
       </CardContent>
     </Card>
   );

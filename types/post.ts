@@ -7,6 +7,24 @@ export interface PostAuthor {
   avatarUrl: string;
 }
 
+export type MediaType = "image" | "video";
+
+export interface PostMediaAttachment {
+  id: string;
+  type: MediaType;
+  url: string;
+  mimeType: string;
+  size: number;
+}
+
+export interface Repost {
+  id: string;
+  userId: string;
+  text: string;
+  createdAt: string;
+  user: PostAuthor | null;
+}
+
 export interface Post {
   id: string;
   authorId: string;
@@ -19,6 +37,11 @@ export interface Post {
   likesCount: number;
   likedByMe: boolean;
   commentsCount: number;
+  media?: PostMediaAttachment[];
+  reposts?: Repost[];
+  repostCount?: number;
+  repostedByMe?: boolean;
+  savedByMe?: boolean;
 }
 
 export interface PostComment {
@@ -33,6 +56,10 @@ export interface PostComment {
 export interface PostInput {
   text: string;
   imageUrl?: string;
+  keepMediaIds?: string[];
+  files?: File[];
+  mediaType?: MediaType;
+  onProgress?: (percent: number) => void;
 }
 
 export interface LikeResponse {

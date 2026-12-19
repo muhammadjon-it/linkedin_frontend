@@ -1,5 +1,5 @@
 // Types
-export type NotificationType = "like" | "comment" | "request" | "accepted" | "message";
+export type NotificationType = "like" | "comment" | "request" | "accepted" | "message" | "repost";
 
 export interface NotificationUser {
   id: string;

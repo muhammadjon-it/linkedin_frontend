@@ -1,3 +1,4 @@
+
 "use client";
 
 // Imports
@@ -15,30 +16,54 @@ function MessagesContent() {
   const params = useSearchParams();
   const ids = params.getAll("userId");
   const selectedId = ids.length === 1 ? ids[0] : null;
-  const { data: conversations, isLoading, isError, error } = useConversations(false);
+
+  const {
+    data: conversations,
+    isLoading,
+    isError,
+    error,
+  } = useConversations(false);
 
   // Selection
-  const selected = conversations?.find((item) => item.user.id === selectedId);
-  const unavailable = ids.length > 0 && conversations !== undefined && !selected;
+  const selected = conversations?.find(
+    (item) => item.user.id === selectedId,
+  );
+
+  const unavailable =
+    ids.length > 0 && conversations !== undefined && !selected;
 
   function selectConversation(userId: string | null) {
-    const href = userId ? `/messages?${new URLSearchParams({ userId })}` : "/messages";
+    const href = userId
+      ? `/messages?${new URLSearchParams({ userId })}`
+      : "/messages";
+
     router.replace(href, { scroll: false });
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="fixed inset-x-0 bottom-0 top-[64px] flex min-h-0 flex-col overflow-hidden bg-white">
       {unavailable && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
-          <p role="alert" className="text-sm text-muted-foreground">This conversation is unavailable.</p>
-          <Button variant="ghost" size="sm" onClick={() => selectConversation(null)}>
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border p-3">
+          <p role="alert" className="text-sm text-muted-foreground">
+            This conversation is unavailable.
+          </p>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => selectConversation(null)}
+          >
             Back to conversations
           </Button>
         </div>
       )}
-      <Card className="grid h-[70vh] min-h-[28rem] overflow-hidden p-0 md:grid-cols-[20rem_minmax(0,1fr)]">
-        {/* Conversation list (on small screens hidden when a chat is open) */}
-        <div className={`${selected ? "hidden md:block" : ""} min-h-0 border-r border-border`}>
+
+      <Card className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0 p-0 shadow-none md:grid-cols-[20rem_minmax(0,1fr)]">
+        {/* Conversations */}
+        <div
+          className={`${selected ? "hidden md:block" : ""
+            } min-h-0 overflow-hidden border-r border-border`}
+        >
           <ConversationList
             conversations={conversations}
             isLoading={isLoading}
@@ -49,8 +74,11 @@ function MessagesContent() {
           />
         </div>
 
-        {/* Chat (on small screens hidden when nothing is selected) */}
-        <div className={`${selected ? "" : "hidden md:flex"} min-h-0`}>
+        {/* Chat */}
+        <div
+          className={`${selected ? "flex" : "hidden md:flex"
+            } min-h-0 min-w-0 flex-col overflow-hidden`}
+        >
           {selected ? (
             <ChatBox
               key={selected.user.id}
@@ -71,7 +99,13 @@ function MessagesContent() {
 
 export default function MessagesPage() {
   return (
-    <Suspense fallback={<p role="status" className="p-6 text-sm text-muted-foreground">Loading messages…</p>}>
+    <Suspense
+      fallback={
+        <p role="status" className="p-6 text-sm text-muted-foreground">
+          Loading messages…
+        </p>
+      }
+    >
       <MessagesContent />
     </Suspense>
   );

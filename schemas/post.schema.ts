@@ -1,20 +1,12 @@
 // Imports
 import { z } from "zod";
-import { normalizeImageUrl } from "@/lib/utils";
 
 // Post form
 export const postSchema = z.object({
   text: z
     .string()
     .trim()
-    .min(1, "Post text is required")
     .max(3000, "Post text is too long (max 3000)"),
-  imageUrl: z
-    .string()
-    .trim()
-    .refine((value) => normalizeImageUrl(value) !== null, {
-      message: "Use a valid HTTP or HTTPS image URL",
-    }),
 });
 
 // Comment form

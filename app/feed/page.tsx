@@ -2,6 +2,8 @@
 
 // Imports
 import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { Bookmark } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,10 @@ import { getApiError } from "@/lib/axios";
 export default function FeedPage() {
   const { data: posts, isLoading, isError, error, refetch } = usePosts();
   const lastPostHash = useRef("");
+  const entries = posts?.flatMap((post) => [
+    { post, createdAt: post.createdAt, repost: undefined },
+    ...(post.reposts ?? []).map((repost) => ({ post, createdAt: repost.createdAt, repost })),
+  ]).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
   // Scroll after the matching post has loaded.
   useEffect(() => {
@@ -52,6 +58,9 @@ export default function FeedPage() {
       {/* Center: create post and posts */}
       <section className="min-w-0 space-y-4">
         <CreatePost />
+        <Link href="/saved" className="inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium hover:bg-muted md:hidden">
+          <Bookmark className="size-4 text-primary" aria-hidden="true" /> Saved posts
+        </Link>
 
         {/* Loading */}
         {isLoading && (
@@ -84,9 +93,13 @@ export default function FeedPage() {
         )}
 
         {/* Posts */}
-        {posts && posts.map((post) => (
-          <div key={post.id} id={`post-${post.id}`} className="scroll-mt-32">
-            <PostCard post={post} />
+        {entries?.map(({ post, repost }) => (
+          <div
+            key={repost ? `repost-${repost.id}` : `post-${post.id}`}
+            id={repost ? undefined : `post-${post.id}`}
+            className="scroll-mt-32"
+          >
+            <PostCard post={post} repost={repost} />
           </div>
         ))}
       </section>

@@ -1,6 +1,6 @@
 // Imports
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getNotifications, markAllAsRead } from "@/api/notifications";
+import { getNotifications, markAllAsRead, markNotificationAsRead } from "@/api/notifications";
 import { useAuthStore } from "@/store/authStore";
 
 // Polling
@@ -9,18 +9,30 @@ export function useNotifications(poll = true) {
 
   return useQuery({
     queryKey: ["notifications", userId],
-    queryFn: getNotifications,
+    queryFn: ({ signal }) => getNotifications(signal),
     enabled: poll && Boolean(userId),
-    refetchInterval: poll ? 10000 : false,
+    refetchInterval: poll ? 5000 : false,
   });
 }
 
 // Mark all as read
 export function useMarkAllAsRead() {
+  const userId = useAuthStore((state) => state.user?.id);
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: markAllAsRead,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications", userId], exact: true }),
+  });
+}
+
+// Mark one as read
+export function useMarkNotificationAsRead() {
+  const userId = useAuthStore((state) => state.user?.id);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: markNotificationAsRead,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications", userId], exact: true }),
   });
 }

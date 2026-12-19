@@ -15,7 +15,7 @@ function MessagesContent() {
   const params = useSearchParams();
   const ids = params.getAll("userId");
   const selectedId = ids.length === 1 ? ids[0] : null;
-  const { data: conversations, isLoading, isError, error } = useConversations();
+  const { data: conversations, isLoading, isError, error } = useConversations(false);
 
   // Selection
   const selected = conversations?.find((item) => item.user.id === selectedId);

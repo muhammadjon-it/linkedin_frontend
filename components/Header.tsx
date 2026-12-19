@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -7,6 +7,7 @@ import {
   UserRound, UsersRound,
 } from "lucide-react";
 import NotificationBadge from "@/components/notifications/NotificationBadge";
+import MessagingBadge from "@/components/messages/MessagingBadge";
 import HeaderSearch from "@/components/search/HeaderSearch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -76,6 +77,7 @@ export default function Header() {
               >
                 <span className="relative">
                   <Icon className="size-5" aria-hidden="true" />
+                  {href === "/messages" && <MessagingBadge />}
                   {href === "/notifications" && <NotificationBadge />}
                 </span>
                 <span>{label}</span>

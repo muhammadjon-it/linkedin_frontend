@@ -4,6 +4,7 @@ import {
   acceptConnectionRequest,
   declineConnectionRequest,
   getConnectionRequests,
+  getConnectionStatus,
   getConnections,
   removeConnection,
   sendConnectionRequest,
@@ -42,6 +43,16 @@ export function useConnectionRequests(enabled = true) {
   });
 }
 
+export function useConnectionStatus(profileId: string) {
+  const userId = useAuthStore((state) => state.user?.id);
+
+  return useQuery({
+    queryKey: ["connections", userId, "status", profileId],
+    queryFn: ({ signal }) => getConnectionStatus(profileId, signal),
+    enabled: Boolean(userId && profileId),
+  });
+}
+
 // Refresh
 function useRefreshNetwork() {
   const queryClient = useQueryClient();
@@ -50,6 +61,8 @@ function useRefreshNetwork() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["connections"] }),
       queryClient.invalidateQueries({ queryKey: ["users", "suggestions"] }),
+      queryClient.invalidateQueries({ queryKey: ["users", "search"] }),
+      queryClient.invalidateQueries({ queryKey: ["conversations"] }),
     ]);
   };
 }

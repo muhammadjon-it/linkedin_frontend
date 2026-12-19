@@ -25,7 +25,7 @@ export const registerSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name."),
   lastName: z.string().trim().min(1, "Enter your last name."),
   email: emailSchema,
-  password: z.string().min(8, "Use at least 8 characters.")
+  password: z.string().refine((password) => Array.from(password).length >= 6, "Use at least 6 characters.")
     .refine(isWithinPasswordLimit, passwordLimit),
   headline: z.string().trim().optional(),
 });

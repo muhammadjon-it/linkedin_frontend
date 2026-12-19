@@ -65,7 +65,7 @@ Frontend социальной сети LinkedIn, разработанный в �
 
 - Поиск пользователей
 - Поиск по имени и headline
-- Отображение результатов
+- Отображение результатов, живой поиск и история аккаунта
 
 **Jobs**
 
@@ -214,6 +214,11 @@ Axios должен использовать общую конфигурацию 
 
 Не следует дублировать серверные данные TanStack Query в Zustand без необходимости.
 
+JWT хранится в `localStorage`, восстанавливается при обновлении страницы и
+удаляется при выходе. Скрипты на том же origin могут прочитать токен при XSS.
+`localStorage` сохраняется после закрытия вкладки, поэтому на общем устройстве
+нужно выйти из аккаунта.
+
 ### Forms
 
 Для форм используются React Hook Form и Zod.
@@ -278,7 +283,10 @@ http://localhost:4000
 Production Build:
 
 ```bash
+npm run lint
+npx tsc --noEmit
 npm run build
+npm start
 ```
 
 ## 8. GitHub Workflow
@@ -458,7 +466,19 @@ Backend:
 
 https://github.com/muhammadjon-it/linkedin_backend
 
-## 13. Статус проекта
+## 13. Санҷиш ва демо
+
+Backend бо `NEXT_PUBLIC_API_URL` танзим мешавад. Origin-и Frontend бояд дар `CORS_ALLOWED_ORIGINS`-и Backend иҷозат дошта бошад. Пеш аз намоиш Backend-ро бо JSON-и demo оғоз кунед ва ду аккаунти тестиро истифода баред. Ҳисобҳои воқеиро барои демо истифода набаред.
+
+1. Муҳаммадҷон Register/Login, таҳрири Profile, Preview ва сабти Avatar/Cover, Connections, Live Search ва History, Jobs filters ва Apply-ро нишон медиҳад.
+2. Ҳабиба Feed, Like ва Comments, паём аз Profile ва badge-и Notifications-ро бо аккаунти дуюм нишон медиҳад.
+3. Ҳар ду иштирокчӣ роҳро аз UI ва Axios то Router, middleware, controller ва JSON шарҳ медиҳанд.
+
+Дар Header ҷустуҷӯ бе Enter оғоз мешавад. History ҳангоми интихоби натиҷа ё See all сабт мешавад. Дар `/search` query дар URL мемонад. Badge пурсиши 10-сониягии Notification-ро таъмин мекунад. Саҳифаи Notifications ҳамин cache-ро мехонад. Messaging танҳо баъди қабул кардани connection фаъол мешавад.
+
+Барои production маҳдудиятҳои localStorage, захираи пойдори JSON ва таъминоти backup-ро бо дастури Backend муқоиса кунед.
+
+## 14. Статус проекта
 
 In Development
 

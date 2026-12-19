@@ -2,6 +2,7 @@
 
 // Imports
 import { useEffect, useRef } from "react";
+import { isAxiosError } from "axios";
 import { ArrowLeft } from "lucide-react";
 import { getImageUrl, getInitials } from "@/components/feed/helpers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,11 +23,14 @@ export default function ChatBox({ user, onBack }: ChatBoxProps) {
   const myId = useAuthStore((state) => state.user?.id);
   const { data: messages, isLoading, isError, error } = useChatMessages(user.id);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  const accessDenied = status === 401 || status === 403 || status === 404;
+  const visibleMessages = accessDenied ? undefined : messages;
 
   // Scroll to the last message when messages change
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages?.length]);
+  }, [visibleMessages?.length]);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -71,19 +75,19 @@ export default function ChatBox({ user, onBack }: ChatBoxProps) {
 
         {/* Error */}
         {isError && (
-          <p className="text-sm text-destructive">{getApiError(error)}</p>
+          <p role="alert" className="text-sm text-destructive">{getApiError(error)}</p>
         )}
 
         {/* Empty */}
-        {messages && messages.length === 0 && (
+        {visibleMessages && visibleMessages.length === 0 && (
           <p className="text-center text-sm text-muted-foreground">
             No messages yet. Say hello!
           </p>
         )}
 
         {/* List: my messages on the right, other on the left */}
-        {messages &&
-          messages.map((message) => {
+        {visibleMessages &&
+          visibleMessages.map((message) => {
             const isMine = message.senderId === myId;
 
             return (
@@ -115,7 +119,7 @@ export default function ChatBox({ user, onBack }: ChatBoxProps) {
         <div ref={bottomRef} />
       </div>
 
-      <MessageInput userId={user.id} />
+      {visibleMessages && <MessageInput userId={user.id} />}
     </div>
   );
 }

@@ -15,7 +15,8 @@ export default function FeedPage() {
   const { data: posts, isLoading, isError, error, refetch } = usePosts();
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
+    <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
+      <h1 className="sr-only">Feed</h1>
       {/* Left sidebar (hidden on small screens) */}
       <aside className="hidden md:block">
         <LeftSidebar />
@@ -27,7 +28,8 @@ export default function FeedPage() {
 
         {/* Loading */}
         {isLoading && (
-          <div className="space-y-4">
+          <div role="status" className="space-y-4">
+            <span className="sr-only">Loading posts…</span>
             <Skeleton className="h-40 w-full" />
             <Skeleton className="h-40 w-full" />
           </div>
@@ -37,7 +39,7 @@ export default function FeedPage() {
         {isError && (
           <Card>
             <CardContent className="space-y-3 text-center">
-              <p className="text-sm text-destructive">{getApiError(error)}</p>
+              <p role="alert" className="text-sm text-destructive">{getApiError(error)}</p>
               <Button type="button" variant="outline" onClick={() => refetch()}>
                 Try again
               </Button>
@@ -62,6 +64,6 @@ export default function FeedPage() {
       <aside className="hidden lg:block">
         <RightSidebar />
       </aside>
-    </main>
+    </div>
   );
 }

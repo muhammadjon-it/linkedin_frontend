@@ -10,7 +10,7 @@ import { useMarkAllAsRead, useNotifications } from "@/hooks/useNotifications";
 import { getApiError } from "@/lib/axios";
 
 export default function NotificationsPage() {
-  const { data, isLoading, isError, error, refetch } = useNotifications();
+  const { data, isLoading, isError, error, refetch } = useNotifications(false);
   const markMutation = useMarkAllAsRead();
 
   const notifications = data?.notifications;
@@ -22,11 +22,11 @@ export default function NotificationsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
+    <section aria-labelledby="notifications-heading" className="mx-auto max-w-2xl px-4 py-6">
       <Card className="p-0">
         {/* Title and button */}
         <div className="flex items-center justify-between gap-2 border-b border-border p-3">
-          <h1 className="text-base font-semibold">Notifications</h1>
+          <h1 id="notifications-heading" className="text-base font-semibold">Notifications</h1>
           <Button
             type="button"
             variant="ghost"
@@ -40,12 +40,13 @@ export default function NotificationsPage() {
         </div>
 
         {markMutation.isError && (
-          <p className="p-3 text-sm text-destructive">{getApiError(markMutation.error)}</p>
+          <p role="alert" className="p-3 text-sm text-destructive">{getApiError(markMutation.error)}</p>
         )}
 
         {/* Loading */}
         {isLoading && (
-          <div className="space-y-2 p-3">
+          <div role="status" className="space-y-2 p-3">
+            <span className="sr-only">Loading notifications…</span>
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
@@ -55,7 +56,7 @@ export default function NotificationsPage() {
         {/* Error */}
         {isError && (
           <CardContent className="space-y-3 text-center">
-            <p className="text-sm text-destructive">{getApiError(error)}</p>
+            <p role="alert" className="text-sm text-destructive">{getApiError(error)}</p>
             <Button type="button" variant="outline" onClick={() => refetch()}>
               Try again
             </Button>
@@ -73,6 +74,6 @@ export default function NotificationsPage() {
         {notifications &&
           notifications.map((item) => <NotificationCard key={item.id} item={item} />)}
       </Card>
-    </main>
+    </section>
   );
 }

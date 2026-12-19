@@ -1,18 +1,18 @@
 ﻿"use client";
 
-import type { FormEvent } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   Bell, BriefcaseBusiness, ChevronDown, House, LogOut, MessageSquare,
-  Search, UserRound, UsersRound,
+  UserRound, UsersRound,
 } from "lucide-react";
+import NotificationBadge from "@/components/notifications/NotificationBadge";
+import HeaderSearch from "@/components/search/HeaderSearch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { useLogout } from "@/hooks/useAuth";
 import { useAuthStore } from "@/store/authStore";
 
@@ -27,25 +27,8 @@ const links = [
 
 export default function Header() {
   const pathname = usePathname();
-  const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const handleLogout = useLogout();
-
-  // Search
-  function handleSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const data = new FormData(event.currentTarget);
-    const value = data.get("q");
-    const query = typeof value === "string" ? value.trim() : "";
-
-    if (query) {
-      router.push(`/search?${new URLSearchParams({ q: query })}`);
-      return;
-    }
-
-    router.push("/search");
-  }
 
   if (!user) {
     return null;
@@ -75,29 +58,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <form
-          role="search"
-          onSubmit={handleSearch}
-          className="relative col-start-2 row-start-1 w-full max-w-sm"
-        >
-          <label htmlFor="header-search" className="sr-only">
-            Search
-          </label>
-          <Input
-            id="header-search"
-            name="q"
-            type="search"
-            placeholder="Search"
-            className="h-10 rounded-md bg-muted pl-10"
-          />
-          <button
-            type="submit"
-            aria-label="Submit search"
-            className="absolute inset-y-0 left-0 grid w-10 place-items-center rounded-l-md text-muted-foreground hover:text-primary focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <Search className="size-4" aria-hidden="true" />
-          </button>
-        </form>
+        <HeaderSearch key={user.id} />
 
         <nav
           aria-label="Main navigation"
@@ -113,7 +74,10 @@ export default function Header() {
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-13 flex-col items-center justify-center gap-0.5 border-b-2 px-0.5 text-center text-[10px] font-medium whitespace-nowrap outline-offset-[-3px] hover:bg-muted sm:px-2 sm:text-xs lg:min-h-16 lg:min-w-17 ${active ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}
               >
-                <Icon className="size-5" aria-hidden="true" />
+                <span className="relative">
+                  <Icon className="size-5" aria-hidden="true" />
+                  {href === "/notifications" && <NotificationBadge />}
+                </span>
                 <span>{label}</span>
               </Link>
             );

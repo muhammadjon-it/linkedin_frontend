@@ -1,6 +1,6 @@
 // Imports
 import api from "@/lib/axios";
-import type { Connection, ConnectionResponse } from "@/types/connection";
+import type { Connection, ConnectionResponse, ConnectionStatus } from "@/types/connection";
 
 // Read
 export async function getConnections(signal?: AbortSignal) {
@@ -11,6 +11,11 @@ export async function getConnections(signal?: AbortSignal) {
 export async function getConnectionRequests(signal?: AbortSignal) {
   const res = await api.get<{ requests: Connection[] }>("/connections/requests", { signal });
   return res.data.requests;
+}
+
+export async function getConnectionStatus(userId: string, signal?: AbortSignal) {
+  const res = await api.get<ConnectionStatus>(`/connections/status/${encodeURIComponent(userId)}`, { signal });
+  return res.data;
 }
 
 // Requests

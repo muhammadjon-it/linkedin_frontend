@@ -1,42 +1,49 @@
 "use client";
 
 // Imports
-import { useQuery } from "@tanstack/react-query";
 import { Search, SearchX, UsersRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, type FormEvent } from "react";
-import { searchUsers } from "@/api/users";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, type ChangeEvent, type FormEvent } from "react";
 import SearchCard from "@/components/search/SearchCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cleanSearchQuery, searchMaxLength, usePeopleSearch, useSearchHistory } from "@/hooks/useSearch";
 import { getApiError } from "@/lib/axios";
-import { useAuthStore } from "@/store/authStore";
 
 function SearchPeople() {
-  const router = useRouter();
   const params = useSearchParams();
-  const term = (params.get("q") ?? "").trim();
-  const userId = useAuthStore((state) => state.user?.id);
+  const value = (params.get("q") ?? "").slice(0, searchMaxLength);
+  const term = cleanSearchQuery(value);
+  const input = useRef<HTMLInputElement>(null);
+  const { ready, results } = usePeopleSearch(value);
+  const { save } = useSearchHistory();
 
-  // Query
-  const results = useQuery({
-    queryKey: ["users", "search", userId, term],
-    queryFn: ({ signal }) => searchUsers(term, signal),
-    enabled: Boolean(userId && term),
-  });
+  useEffect(() => {
+    const currentValue = (new URLSearchParams(window.location.search).get("q") ?? "").slice(0, searchMaxLength);
+    if (input.current && input.current.value !== currentValue) {
+      input.current.value = currentValue;
+    }
+  }, [value]);
 
   // Search
+  function updateSearch(event: ChangeEvent<HTMLInputElement>) {
+    const query = event.currentTarget.value;
+    const url = new URL(window.location.href);
+
+    if (query.trim()) {
+      url.searchParams.set("q", query);
+    } else {
+      url.searchParams.delete("q");
+    }
+
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = new FormData(event.currentTarget).get("q");
-    const query = typeof value === "string" ? value.trim() : "";
-
-    if (query) {
-      router.push("/search?" + new URLSearchParams({ q: query }));
-    } else {
-      router.push("/search");
-    }
+    const query = cleanSearchQuery(input.current?.value ?? "");
+    if (query) save.mutate({ query });
   }
 
   const users = results.data ?? [];
@@ -49,7 +56,7 @@ function SearchPeople() {
         <p className="text-sm text-muted-foreground">Enter a name or headline to find people.</p>
       </div>
     );
-  } else if (results.isPending) {
+  } else if (!ready || results.isPending) {
     content = <p className="px-5 py-9 text-sm text-muted-foreground" role="status">Finding people…</p>;
   } else if (results.isError) {
     content = (
@@ -71,7 +78,7 @@ function SearchPeople() {
   } else {
     content = (
       <ul aria-label="Search results" className="divide-y divide-border px-2 py-1 sm:px-3">
-        {users.map((user) => <SearchCard key={user.id} user={user} />)}
+        {users.map((user) => <SearchCard key={user.id} user={user} onSelect={() => save.mutate({ query: term, targetUserId: user.id })} />)}
       </ul>
     );
   }
@@ -81,27 +88,31 @@ function SearchPeople() {
       <div className="min-w-0 space-y-5">
         <section className="rounded-2xl border border-border bg-accent p-5 sm:p-7">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Search people</h1>
-          <form key={term} onSubmit={handleSearch} role="search" aria-label="Search people" className="mt-4 flex gap-2 sm:mt-5">
+          <form onSubmit={handleSearch} role="search" aria-label="Search all people" className="mt-4 sm:mt-5">
             <label htmlFor="people-search" className="sr-only">Name or headline</label>
             <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <Input
+                ref={input}
                 id="people-search"
                 name="q"
                 type="search"
-                defaultValue={term}
+                autoComplete="off"
+                defaultValue={value}
+                maxLength={searchMaxLength}
+                onChange={updateSearch}
                 placeholder="Name or headline"
                 className="h-11 bg-card pl-9"
               />
             </div>
-            <Button type="submit" className="h-11 shrink-0 px-3 sm:px-5">Search</Button>
           </form>
+          {save.isError && <p role="alert" className="mt-2 text-sm text-destructive">{getApiError(save.error)}</p>}
         </section>
 
         <section aria-labelledby="people-results" className="overflow-hidden rounded-2xl border border-border bg-card">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
             <h2 id="people-results" className="text-base font-semibold">People</h2>
-            {term && results.isSuccess && (
+            {term && ready && results.isSuccess && (
               <span className="text-xs tabular-nums text-muted-foreground" role="status">
                 {users.length} {users.length === 1 ? "result" : "results"}
               </span>

@@ -1,5 +1,6 @@
 // Imports
 import { z } from "zod";
+import { normalizeImageUrl } from "@/lib/utils";
 
 // Post form
 export const postSchema = z.object({
@@ -11,8 +12,8 @@ export const postSchema = z.object({
   imageUrl: z
     .string()
     .trim()
-    .refine((value) => value === "" || /^https?:\/\//i.test(value), {
-      message: "Image URL must start with http:// or https://",
+    .refine((value) => normalizeImageUrl(value) !== null, {
+      message: "Use a valid HTTP or HTTPS image URL",
     }),
 });
 

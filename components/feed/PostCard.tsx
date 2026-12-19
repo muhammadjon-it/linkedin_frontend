@@ -1,7 +1,8 @@
 "use client";
 
 // Imports
-import { useState } from "react";
+import { useId, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useDeletePost, useEditPost, useToggleLike } from "@/hooks/usePosts";
 import { getApiError } from "@/lib/axios";
@@ -19,7 +21,30 @@ import type { Post } from "@/types/post";
 import Comments from "./Comments";
 import { formatDate, getImageUrl, getInitials } from "./helpers";
 
+// Image
+function PostImage({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return <p role="status" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">Image unavailable.</p>;
+  }
+
+  return (
+    <Image
+      src={src}
+      alt="Post image"
+      width={800}
+      height={450}
+      unoptimized
+      referrerPolicy="no-referrer"
+      className="h-auto max-h-96 w-full rounded-md object-cover"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export default function PostCard({ post }: { post: Post }) {
+  const formId = useId();
   const user = useAuthStore((state) => state.user);
   const [showComments, setShowComments] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -136,24 +161,38 @@ export default function PostCard({ post }: { post: Post }) {
         </div>
 
         {deleteMutation.isError && (
-          <p className="text-sm text-destructive">{getApiError(deleteMutation.error)}</p>
+          <p role="alert" className="text-sm text-destructive">{getApiError(deleteMutation.error)}</p>
         )}
 
         {/* Edit mode or normal view */}
         {isEditing ? (
-          <form onSubmit={handleSubmit(handleEdit)} className="space-y-2">
-            <Textarea rows={3} {...register("text")} />
+          <form onSubmit={handleSubmit(handleEdit)} className="space-y-2" noValidate aria-busy={editMutation.isPending}>
+            <Label htmlFor={formId + "-text"}>Post text</Label>
+            <Textarea
+              id={formId + "-text"}
+              rows={3}
+              aria-invalid={Boolean(errors.text)}
+              aria-describedby={errors.text ? formId + "-text-error" : undefined}
+              {...register("text")}
+            />
             {errors.text && (
-              <p className="text-sm text-destructive">{errors.text.message}</p>
+              <p role="alert" id={formId + "-text-error"} className="text-sm text-destructive">{errors.text.message}</p>
             )}
 
-            <Input type="url" placeholder="Image URL (optional)" {...register("imageUrl")} />
+            <Label htmlFor={formId + "-image"}>Image URL (optional)</Label>
+            <Input
+              id={formId + "-image"}
+              type="url"
+              aria-invalid={Boolean(errors.imageUrl)}
+              aria-describedby={errors.imageUrl ? formId + "-image-error" : undefined}
+              {...register("imageUrl")}
+            />
             {errors.imageUrl && (
-              <p className="text-sm text-destructive">{errors.imageUrl.message}</p>
+              <p role="alert" id={formId + "-image-error"} className="text-sm text-destructive">{errors.imageUrl.message}</p>
             )}
 
             {editMutation.isError && (
-              <p className="text-sm text-destructive">{getApiError(editMutation.error)}</p>
+              <p role="alert" className="text-sm text-destructive">{getApiError(editMutation.error)}</p>
             )}
 
             <div className="flex justify-end gap-2">
@@ -168,14 +207,7 @@ export default function PostCard({ post }: { post: Post }) {
         ) : (
           <>
             <p className="text-sm break-words whitespace-pre-wrap">{post.text}</p>
-            {post.imageUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={getImageUrl(post.imageUrl)}
-                alt=""
-                className="max-h-96 w-full rounded-md object-cover"
-              />
-            )}
+            {post.imageUrl && <PostImage key={post.imageUrl} src={getImageUrl(post.imageUrl)} />}
           </>
         )}
 
@@ -191,6 +223,7 @@ export default function PostCard({ post }: { post: Post }) {
             variant="ghost"
             size="sm"
             disabled={likeMutation.isPending}
+            aria-pressed={post.likedByMe}
             onClick={handleLike}
             className={post.likedByMe ? "text-primary" : "text-muted-foreground"}
           >
@@ -202,6 +235,7 @@ export default function PostCard({ post }: { post: Post }) {
             type="button"
             variant="ghost"
             size="sm"
+            aria-expanded={showComments}
             onClick={() => setShowComments(!showComments)}
             className="text-muted-foreground"
           >
@@ -211,7 +245,7 @@ export default function PostCard({ post }: { post: Post }) {
         </div>
 
         {likeMutation.isError && (
-          <p className="text-sm text-destructive">{getApiError(likeMutation.error)}</p>
+          <p role="alert" className="text-sm text-destructive">{getApiError(likeMutation.error)}</p>
         )}
 
         {/* Comments (only when opened) */}

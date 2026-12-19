@@ -18,6 +18,7 @@ export interface ExperienceInput {
 export interface EducationInput {
   school: string;
   degree: string;
+  fieldOfStudy: string;
   startDate: string;
   endDate: string;
   description: string;
@@ -27,8 +28,9 @@ export interface Experience extends ExperienceInput {
   id: string;
 }
 
-export interface Education extends EducationInput {
+export interface Education extends Omit<EducationInput, "fieldOfStudy"> {
   id: string;
+  fieldOfStudy?: string;
 }
 
 export interface User extends ProfileInput {

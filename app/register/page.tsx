@@ -11,9 +11,11 @@ import { Label } from "@/components/ui/label";
 import { useRegister } from "@/hooks/useAuth";
 import { getApiError } from "@/lib/axios";
 import { registerSchema, type RegisterFormValues } from "@/schemas/auth.schema";
+import { useAuthStore } from "@/store/authStore";
 
 export default function RegisterPage() {
   // State
+  const isReady = useAuthStore((state) => state.isReady);
   const registration = useRegister();
   const isSubmitting = registration.isPending || registration.isSuccess;
   const {
@@ -27,7 +29,7 @@ export default function RegisterPage() {
 
   // Register
   function handleRegister(data: RegisterFormValues) {
-    if (isSubmitting) {
+    if (!isReady || isSubmitting) {
       return;
     }
 
@@ -58,100 +60,102 @@ export default function RegisterPage() {
           </CardHeader>
 
           <CardContent className="px-6 sm:px-9">
-            <form className="flex flex-col gap-5" onSubmit={handleSubmit(handleRegister)} noValidate aria-busy={isSubmitting}>
-              <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+            <form method="post" onSubmit={handleSubmit(handleRegister)} noValidate aria-busy={!isReady || isSubmitting}>
+              <fieldset className="flex min-w-0 flex-col gap-5" disabled={!isReady}>
+                <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="firstName">First name</Label>
+                    <Input
+                      id="firstName"
+                      autoComplete="given-name"
+                      className="h-12 rounded-lg px-3 text-base"
+                      aria-invalid={Boolean(errors.firstName)}
+                      aria-describedby={errors.firstName ? "first-name-error" : undefined}
+                      {...register("firstName")}
+                    />
+                    {errors.firstName && (
+                      <p id="first-name-error" role="alert" className="text-sm text-destructive">{errors.firstName.message}</p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="lastName">Last name</Label>
+                    <Input
+                      id="lastName"
+                      autoComplete="family-name"
+                      className="h-12 rounded-lg px-3 text-base"
+                      aria-invalid={Boolean(errors.lastName)}
+                      aria-describedby={errors.lastName ? "last-name-error" : undefined}
+                      {...register("lastName")}
+                    />
+                    {errors.lastName && (
+                      <p id="last-name-error" role="alert" className="text-sm text-destructive">{errors.lastName.message}</p>
+                    )}
+                  </div>
+                </div>
+
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="firstName">First name</Label>
+                  <Label htmlFor="email">Email</Label>
                   <Input
-                    id="firstName"
-                    autoComplete="given-name"
+                    id="email"
+                    type="email"
+                    autoComplete="email"
                     className="h-12 rounded-lg px-3 text-base"
-                    aria-invalid={Boolean(errors.firstName)}
-                    aria-describedby={errors.firstName ? "first-name-error" : undefined}
-                    {...register("firstName")}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? "email-error" : undefined}
+                    {...register("email")}
                   />
-                  {errors.firstName && (
-                    <p id="first-name-error" role="alert" className="text-sm text-destructive">{errors.firstName.message}</p>
+                  {errors.email && (
+                    <p id="email-error" role="alert" className="text-sm text-destructive">{errors.email.message}</p>
                   )}
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="lastName">Last name</Label>
+                  <Label htmlFor="password">Password</Label>
                   <Input
-                    id="lastName"
-                    autoComplete="family-name"
+                    id="password"
+                    type="password"
+                    autoComplete="new-password"
                     className="h-12 rounded-lg px-3 text-base"
-                    aria-invalid={Boolean(errors.lastName)}
-                    aria-describedby={errors.lastName ? "last-name-error" : undefined}
-                    {...register("lastName")}
+                    aria-invalid={Boolean(errors.password)}
+                    aria-describedby={errors.password ? "password-error" : "password-hint"}
+                    {...register("password")}
                   />
-                  {errors.lastName && (
-                    <p id="last-name-error" role="alert" className="text-sm text-destructive">{errors.lastName.message}</p>
+                  {errors.password ? (
+                    <p id="password-error" role="alert" className="text-sm text-destructive">{errors.password.message}</p>
+                  ) : (
+                    <p id="password-hint" className="text-sm text-muted-foreground">Use at least 8 characters.</p>
                   )}
                 </div>
-              </div>
 
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  className="h-12 rounded-lg px-3 text-base"
-                  aria-invalid={Boolean(errors.email)}
-                  aria-describedby={errors.email ? "email-error" : undefined}
-                  {...register("email")}
-                />
-                {errors.email && (
-                  <p id="email-error" role="alert" className="text-sm text-destructive">{errors.email.message}</p>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="headline">
+                    Headline <span className="font-normal text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="headline"
+                    type="text"
+                    autoComplete="organization-title"
+                    className="h-12 rounded-lg px-3 text-base"
+                    aria-invalid={Boolean(errors.headline)}
+                    aria-describedby={errors.headline ? "headline-error" : undefined}
+                    {...register("headline")}
+                  />
+                  {errors.headline && (
+                    <p id="headline-error" role="alert" className="text-sm text-destructive">{errors.headline.message}</p>
+                  )}
+                </div>
+
+                {registration.isError && (
+                  <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
+                    {getApiError(registration.error)}
+                  </p>
                 )}
-              </div>
 
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  autoComplete="new-password"
-                  className="h-12 rounded-lg px-3 text-base"
-                  aria-invalid={Boolean(errors.password)}
-                  aria-describedby={errors.password ? "password-error" : "password-hint"}
-                  {...register("password")}
-                />
-                {errors.password ? (
-                  <p id="password-error" role="alert" className="text-sm text-destructive">{errors.password.message}</p>
-                ) : (
-                  <p id="password-hint" className="text-sm text-muted-foreground">Use at least 8 characters.</p>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="headline">
-                  Headline <span className="font-normal text-muted-foreground">(optional)</span>
-                </Label>
-                <Input
-                  id="headline"
-                  type="text"
-                  autoComplete="organization-title"
-                  className="h-12 rounded-lg px-3 text-base"
-                  aria-invalid={Boolean(errors.headline)}
-                  aria-describedby={errors.headline ? "headline-error" : undefined}
-                  {...register("headline")}
-                />
-                {errors.headline && (
-                  <p id="headline-error" role="alert" className="text-sm text-destructive">{errors.headline.message}</p>
-                )}
-              </div>
-
-              {registration.isError && (
-                <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
-                  {getApiError(registration.error)}
-                </p>
-              )}
-
-              <Button type="submit" className="h-12 w-full rounded-lg text-sm font-semibold" disabled={isSubmitting}>
-                {isSubmitting ? "Creating your account…" : "Create account"}
-              </Button>
+                <Button type="submit" className="h-12 w-full rounded-lg text-sm font-semibold" disabled={isSubmitting}>
+                  {isSubmitting ? "Creating your account…" : "Create account"}
+                </Button>
+              </fieldset>
             </form>
           </CardContent>
         </Card>

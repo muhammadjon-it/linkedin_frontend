@@ -2,10 +2,12 @@
 
 // Imports
 import { isAxiosError } from "axios";
-import { ArrowLeft, BriefcaseBusiness, Building2, CalendarDays, CircleCheck, MapPin } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Building2, CircleCheck, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import ApplyDialog from "@/components/jobs/ApplyDialog";
+import JobDate from "@/components/jobs/JobDate";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,10 +58,6 @@ function JobContent({ id }: { id: string }) {
   }
 
   const job = jobDetails.data;
-  const postedDate = new Date(job.createdAt);
-  const posted = Number.isNaN(postedDate.getTime())
-    ? ""
-    : new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(postedDate);
 
   return (
     <>
@@ -77,15 +75,13 @@ function JobContent({ id }: { id: string }) {
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="size-4" aria-hidden="true" /> {job.location}
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <BriefcaseBusiness className="size-4" aria-hidden="true" /> {job.type}
-          </span>
-          {posted && (
+          {job.type && (
             <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="size-4" aria-hidden="true" />
-              Posted <time dateTime={job.createdAt}>{posted}</time>
+              <BriefcaseBusiness className="size-4" aria-hidden="true" /> {job.type}
             </span>
           )}
+          {job.employmentType && <Badge variant="outline" className="h-6">{job.employmentType}</Badge>}
+          <JobDate createdAt={job.createdAt} />
         </p>
       </header>
 

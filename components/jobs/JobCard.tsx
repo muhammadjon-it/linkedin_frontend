@@ -3,6 +3,7 @@
 // Imports
 import { Building2, ChevronRight, CircleCheck, MapPin } from "lucide-react";
 import Link from "next/link";
+import JobDate from "@/components/jobs/JobDate";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type { Job } from "@/types/job";
@@ -27,16 +28,20 @@ export default function JobCard({ job }: { job: Job }) {
         </div>
       </div>
 
-      <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">
-        <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <span className="break-words">{job.location}</span>
-      </p>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+        <span className="inline-flex min-w-0 items-start gap-1.5">
+          <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span className="break-words">{job.location}</span>
+        </span>
+        <JobDate createdAt={job.createdAt} />
+      </div>
       <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
         {job.description}
       </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-        <Badge variant="secondary" className="h-6">{job.type}</Badge>
+        {job.type && <Badge variant="secondary" className="h-6">{job.type}</Badge>}
+        {job.employmentType && <Badge variant="outline" className="h-6">{job.employmentType}</Badge>}
         {job.applied && (
           <Badge className="h-6 border-emerald-200 bg-emerald-50 text-emerald-800">
             <CircleCheck aria-hidden="true" />

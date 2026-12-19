@@ -3,7 +3,6 @@
 // Imports
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -12,10 +11,11 @@ import { Label } from "@/components/ui/label";
 import { useRegister } from "@/hooks/useAuth";
 import { getApiError } from "@/lib/axios";
 import { registerSchema, type RegisterFormValues } from "@/schemas/auth.schema";
+import { useAuthStore } from "@/store/authStore";
 
 export default function RegisterPage() {
   // State
-  const [isHydrated, setIsHydrated] = useState(false);
+  const isReady = useAuthStore((state) => state.isReady);
   const registration = useRegister();
   const isSubmitting = registration.isPending || registration.isSuccess;
   const {
@@ -27,13 +27,9 @@ export default function RegisterPage() {
     defaultValues: { firstName: "", lastName: "", email: "", password: "", headline: "" },
   });
 
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
-
   // Register
   function handleRegister(data: RegisterFormValues) {
-    if (!isHydrated || isSubmitting) {
+    if (!isReady || isSubmitting) {
       return;
     }
 
@@ -64,8 +60,8 @@ export default function RegisterPage() {
           </CardHeader>
 
           <CardContent className="px-6 sm:px-9">
-            <form method="post" onSubmit={handleSubmit(handleRegister)} noValidate aria-busy={!isHydrated || isSubmitting}>
-              <fieldset className="flex min-w-0 flex-col gap-5" disabled={!isHydrated}>
+            <form method="post" onSubmit={handleSubmit(handleRegister)} noValidate aria-busy={!isReady || isSubmitting}>
+              <fieldset className="flex min-w-0 flex-col gap-5" disabled={!isReady}>
                 <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="firstName">First name</Label>

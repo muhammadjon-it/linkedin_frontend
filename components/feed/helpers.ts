@@ -1,18 +1,4 @@
-// Image URL: full link stays, /uploads/... gets backend address
-export function getImageUrl(url: string) {
-  if (!url) {
-    return "";
-  }
-
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    return url;
-  }
-
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
-  const serverUrl = apiUrl.replace(/\/api\/?$/, "");
-
-  return `${serverUrl}${url}`;
-}
+export { getProfilePhotoUrl as getImageUrl } from "@/lib/utils";
 
 // Initials for avatar fallback
 export function getInitials(firstName: string, lastName: string) {

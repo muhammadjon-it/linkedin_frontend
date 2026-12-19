@@ -1,11 +1,13 @@
 "use client";
 
 // Imports
+import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAddComment, useComments } from "@/hooks/usePosts";
 import { getApiError } from "@/lib/axios";
@@ -13,6 +15,7 @@ import { commentSchema, type CommentFormValues } from "@/schemas/post.schema";
 import { formatDate, getImageUrl, getInitials } from "./helpers";
 
 export default function Comments({ postId }: { postId: string }) {
+  const inputId = useId();
   const { data: comments, isLoading, isError, error } = useComments(postId, true);
   const addMutation = useAddComment(postId);
 
@@ -37,22 +40,30 @@ export default function Comments({ postId }: { postId: string }) {
   return (
     <div className="space-y-3 border-t border-border pt-3">
       {/* Add comment */}
-      <form onSubmit={handleSubmit(handleAdd)} className="flex gap-2">
-        <Input placeholder="Add a comment..." {...register("text")} />
-        <Button type="submit" size="sm" disabled={addMutation.isPending}>
-          {addMutation.isPending ? "..." : "Send"}
+      <form onSubmit={handleSubmit(handleAdd)} className="flex gap-2" aria-busy={addMutation.isPending}>
+        <Label htmlFor={inputId} className="sr-only">Comment</Label>
+        <Input
+          id={inputId}
+          placeholder="Add a comment..."
+          aria-invalid={Boolean(errors.text)}
+          aria-describedby={errors.text ? inputId + "-error" : undefined}
+          {...register("text")}
+        />
+        <Button type="submit" size="sm" aria-label="Send comment" disabled={addMutation.isPending}>
+          {addMutation.isPending ? "Sending…" : "Send"}
         </Button>
       </form>
       {errors.text && (
-        <p className="text-sm text-destructive">{errors.text.message}</p>
+        <p role="alert" id={inputId + "-error"} className="text-sm text-destructive">{errors.text.message}</p>
       )}
       {addMutation.isError && (
-        <p className="text-sm text-destructive">{getApiError(addMutation.error)}</p>
+        <p role="alert" className="text-sm text-destructive">{getApiError(addMutation.error)}</p>
       )}
 
       {/* Loading */}
       {isLoading && (
-        <div className="space-y-2">
+        <div role="status" className="space-y-2">
+          <span className="sr-only">Loading comments…</span>
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
         </div>
@@ -60,7 +71,7 @@ export default function Comments({ postId }: { postId: string }) {
 
       {/* Error */}
       {isError && (
-        <p className="text-sm text-destructive">{getApiError(error)}</p>
+        <p role="alert" className="text-sm text-destructive">{getApiError(error)}</p>
       )}
 
       {/* Empty */}

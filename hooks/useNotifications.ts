@@ -3,15 +3,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getNotifications, markAllAsRead } from "@/api/notifications";
 import { useAuthStore } from "@/store/authStore";
 
-// Get notifications (refresh every 10 seconds)
-export function useNotifications() {
+// Polling
+export function useNotifications(poll = true) {
   const userId = useAuthStore((state) => state.user?.id);
 
   return useQuery({
     queryKey: ["notifications", userId],
     queryFn: getNotifications,
-    enabled: Boolean(userId),
-    refetchInterval: 10000,
+    enabled: poll && Boolean(userId),
+    refetchInterval: poll ? 10000 : false,
   });
 }
 
@@ -21,8 +21,6 @@ export function useMarkAllAsRead() {
 
   return useMutation({
     mutationFn: markAllAsRead,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
   });
 }

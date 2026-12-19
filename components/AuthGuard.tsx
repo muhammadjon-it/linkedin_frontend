@@ -83,8 +83,11 @@ export default function AuthGuard({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <a href="#main-content" className="sr-only rounded-lg bg-card p-3 text-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">
+        Skip to content
+      </a>
       <Header />
-      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
         {children}
       </main>
     </>

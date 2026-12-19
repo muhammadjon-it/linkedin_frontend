@@ -61,6 +61,8 @@ function useRefreshNetwork() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["connections"] }),
       queryClient.invalidateQueries({ queryKey: ["users", "suggestions"] }),
+      queryClient.invalidateQueries({ queryKey: ["users", "search"] }),
+      queryClient.invalidateQueries({ queryKey: ["conversations"] }),
     ]);
   };
 }

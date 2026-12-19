@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -13,10 +13,11 @@ import { Label } from "@/components/ui/label";
 import { useLogin } from "@/hooks/useAuth";
 import { getApiError } from "@/lib/axios";
 import { loginSchema, type LoginFormValues } from "@/schemas/auth.schema";
+import { useAuthStore } from "@/store/authStore";
 
 export default function LoginPage() {
   // State
-  const [isHydrated, setIsHydrated] = useState(false);
+  const isReady = useAuthStore((state) => state.isReady);
   const [showPassword, setShowPassword] = useState(false);
   const login = useLogin();
   const isSubmitting = login.isPending || login.isSuccess;
@@ -29,13 +30,9 @@ export default function LoginPage() {
     defaultValues: { email: "", password: "" },
   });
 
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
-
   // Login
   function handleLogin(data: LoginFormValues) {
-    if (isHydrated && !isSubmitting) {
+    if (isReady && !isSubmitting) {
       login.mutate(data);
     }
   }
@@ -64,8 +61,8 @@ export default function LoginPage() {
           </CardHeader>
 
           <CardContent className="px-6 sm:px-9">
-            <form method="post" onSubmit={handleSubmit(handleLogin)} noValidate aria-busy={!isHydrated || isSubmitting}>
-              <fieldset className="flex min-w-0 flex-col gap-5" disabled={!isHydrated}>
+            <form method="post" onSubmit={handleSubmit(handleLogin)} noValidate aria-busy={!isReady || isSubmitting}>
+              <fieldset className="flex min-w-0 flex-col gap-5" disabled={!isReady}>
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="email">Email</Label>
                   <Input

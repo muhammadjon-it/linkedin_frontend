@@ -1,8 +1,8 @@
 "use client";
 
 import { Check, MapPin, MessageCircle, UserPlus } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useId } from "react";
 import EditProfile from "@/components/profile/EditProfile";
 import ProfilePhotoEditor from "@/components/profile/ProfilePhotoEditor";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,7 +21,6 @@ function ProfileActions({ userId, status, loading, onRefresh }: {
   loading: boolean;
   onRefresh: () => void;
 }) {
-  const messageHint = useId();
   const send = useSendRequest();
 
   return (
@@ -56,11 +55,15 @@ function ProfileActions({ userId, status, loading, onRefresh }: {
         ) : (
           <Button variant="outline" className="h-10 rounded-full px-4" disabled>Connection unavailable</Button>
         )}
-        <Button variant="outline" className="h-10 rounded-full px-4" disabled aria-describedby={messageHint}>
-          <MessageCircle aria-hidden="true" /> Message
-        </Button>
+        {status === "accepted" && (
+          <Link
+            href={`/messages?${new URLSearchParams({ userId })}`}
+            className={buttonVariants({ variant: "outline", className: "h-10 rounded-full px-4" })}
+          >
+            <MessageCircle aria-hidden="true" /> Message
+          </Link>
+        )}
       </div>
-      <p id={messageHint} className="text-xs text-muted-foreground">Messaging isn’t available yet.</p>
       {send.isError && <p role="alert" className="text-sm text-destructive">{getApiError(send.error)}</p>}
       {send.data?.warning && <p role="status" className="text-sm text-muted-foreground">{send.data.warning}</p>}
     </div>
@@ -70,6 +73,7 @@ function ProfileActions({ userId, status, loading, onRefresh }: {
 export default function ProfileCard({ user, isOwner }: { user: User; isOwner: boolean }) {
   const name = user.firstName + " " + user.lastName;
   const initials = (user.firstName.charAt(0) + user.lastName.charAt(0)).toUpperCase();
+  const coverSrc = getProfilePhotoUrl(user.coverUrl);
   const connection = useConnectionStatus(user.id);
   const count = connection.data?.connectionsCount;
 
@@ -82,13 +86,16 @@ export default function ProfileCard({ user, isOwner }: { user: User; isOwner: bo
       <div className="relative h-32 overflow-hidden bg-[#e0ecf8] sm:h-44">
         <div aria-hidden="true" className="absolute inset-y-0 right-0 w-2/5 rounded-l-[5rem] bg-[#bed7ef]" />
         <div aria-hidden="true" className="absolute -right-7 -bottom-16 size-56 rounded-full border-[22px] border-[#d2e4f6] sm:size-72" />
-        {user.coverUrl && (
-          <img
-            key={user.coverUrl}
-            src={getProfilePhotoUrl(user.coverUrl)}
+        {coverSrc && (
+          <Image
+            key={coverSrc}
+            src={coverSrc}
             alt=""
+            fill
+            unoptimized
+            sizes="(max-width: 1280px) 100vw, 800px"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 size-full object-cover"
+            className="object-cover"
             onError={(event) => { event.currentTarget.hidden = true; }}
           />
         )}

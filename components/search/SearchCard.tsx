@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { User } from "@/types/user";
 
-export default function SearchCard({ user }: { user: User }) {
+export default function SearchCard({ user, onSelect }: { user: User; onSelect?: () => void }) {
   const name = user.firstName + " " + user.lastName;
   const initials = (user.firstName.charAt(0) + user.lastName.charAt(0)).toUpperCase();
 
@@ -12,6 +12,7 @@ export default function SearchCard({ user }: { user: User }) {
     <li>
       <Link
         href={"/profile/" + encodeURIComponent(user.id)}
+        onClick={onSelect}
         aria-label={"View profile of " + name}
         className="group flex items-center gap-3 rounded-xl p-3 outline-offset-2 hover:bg-accent/75 focus-visible:outline-2 focus-visible:outline-primary sm:gap-4 sm:p-4"
       >

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Inbox, Search, UserRoundPlus, UsersRound, X } from "lucide-react";
+import { Inbox, Search, UserRoundPlus, UsersRound, X } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import ConnectionCard, { SuggestionCard } from "@/components/network/ConnectionCard";

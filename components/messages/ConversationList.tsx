@@ -58,9 +58,8 @@ export default function ConversationList({
               key={item.user.id}
               type="button"
               onClick={() => onSelect(item.user.id)}
-              className={`flex w-full items-center gap-3 p-3 text-left hover:bg-muted ${
-                selectedId === item.user.id ? "bg-muted" : ""
-              }`}
+              className={`flex w-full items-center gap-3 p-3 text-left hover:bg-muted ${selectedId === item.user.id ? "bg-muted" : ""
+                }`}
             >
               <Avatar>
                 {item.user.avatarUrl && (

@@ -1,5 +1,5 @@
 // Types
-export type NotificationType = "like" | "comment" | "request" | "accepted";
+export type NotificationType = "like" | "comment" | "request" | "accepted" | "message";
 
 export interface NotificationUser {
   id: string;
@@ -15,6 +15,8 @@ export interface Notification {
   type: NotificationType;
   fromUserId: string;
   postId?: string;
+  messageId?: string;
+  conversationId?: string;
   read: boolean;
   createdAt: string;
   fromUser: NotificationUser | null;

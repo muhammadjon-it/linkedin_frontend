@@ -80,7 +80,11 @@ export default function ConversationList({
                 </p>
               </div>
 
-              {item.unreadCount > 0 && <Badge>{item.unreadCount}</Badge>}
+              {item.unreadCount > 0 && (
+                <Badge aria-label={item.unreadCount + " unread messages"}>
+                  {item.unreadCount > 99 ? "99+" : item.unreadCount}
+                </Badge>
+              )}
             </button>
           ))}
       </div>

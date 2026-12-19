@@ -1,6 +1,7 @@
 "use client";
 
 // Imports
+import { useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,32 @@ import { getApiError } from "@/lib/axios";
 
 export default function FeedPage() {
   const { data: posts, isLoading, isError, error, refetch } = usePosts();
+  const lastPostHash = useRef("");
+
+  // Scroll after the matching post has loaded.
+  useEffect(() => {
+    function scrollToPost() {
+      const hash = window.location.hash;
+      if (!hash.startsWith("#post-")) {
+        lastPostHash.current = "";
+        return;
+      }
+      if (lastPostHash.current === hash) return;
+
+      const post = posts?.find((item) => `#post-${encodeURIComponent(item.id)}` === hash);
+      if (!post) return;
+
+      const target = document.getElementById(`post-${post.id}`);
+      if (target) {
+        target.scrollIntoView({ block: "start" });
+        lastPostHash.current = hash;
+      }
+    }
+
+    scrollToPost();
+    window.addEventListener("hashchange", scrollToPost);
+    return () => window.removeEventListener("hashchange", scrollToPost);
+  }, [posts]);
 
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)_18rem]">
@@ -57,7 +84,11 @@ export default function FeedPage() {
         )}
 
         {/* Posts */}
-        {posts && posts.map((post) => <PostCard key={post.id} post={post} />)}
+        {posts && posts.map((post) => (
+          <div key={post.id} id={`post-${post.id}`} className="scroll-mt-32">
+            <PostCard post={post} />
+          </div>
+        ))}
       </section>
 
       {/* Right sidebar (hidden on small screens) */}

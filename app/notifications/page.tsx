@@ -2,16 +2,23 @@
 
 // Imports
 import { CheckCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import NotificationCard from "@/components/notifications/NotificationCard";
-import { useMarkAllAsRead, useNotifications } from "@/hooks/useNotifications";
+import { useMarkAllAsRead, useMarkNotificationAsRead, useNotifications } from "@/hooks/useNotifications";
 import { getApiError } from "@/lib/axios";
+import { useAuthStore } from "@/store/authStore";
+import type { Notification } from "@/types/notification";
 
 export default function NotificationsPage() {
+  const router = useRouter();
   const { data, isLoading, isError, error, refetch } = useNotifications(false);
   const markMutation = useMarkAllAsRead();
+  const openMutation = useMarkNotificationAsRead();
+  const opening = useRef(false);
 
   const notifications = data?.notifications;
   const unreadCount = data?.unreadCount ?? 0;
@@ -19,6 +26,27 @@ export default function NotificationsPage() {
   // Mark all as read
   function handleMarkAll() {
     markMutation.mutate();
+  }
+
+  // Open after marking this notification
+  async function handleOpen(item: Notification, href: string, navigate = true) {
+    if (!navigate) {
+      openMutation.mutate(item.id);
+      return;
+    }
+    if (opening.current) return;
+    opening.current = true;
+
+    try {
+      await openMutation.mutateAsync(item.id);
+      if (useAuthStore.getState().user?.id === item.userId && window.location.pathname === "/notifications") {
+        router.push(href);
+      }
+    } catch {
+      // The mutation error is shown below.
+    } finally {
+      opening.current = false;
+    }
   }
 
   return (
@@ -31,7 +59,7 @@ export default function NotificationsPage() {
             type="button"
             variant="ghost"
             size="sm"
-            disabled={unreadCount === 0 || markMutation.isPending}
+            disabled={unreadCount === 0 || markMutation.isPending || openMutation.isPending}
             onClick={handleMarkAll}
           >
             <CheckCheck className="size-4" />
@@ -41,6 +69,10 @@ export default function NotificationsPage() {
 
         {markMutation.isError && (
           <p role="alert" className="p-3 text-sm text-destructive">{getApiError(markMutation.error)}</p>
+        )}
+
+        {openMutation.isError && (
+          <p role="alert" className="p-3 text-sm text-destructive">{getApiError(openMutation.error)}</p>
         )}
 
         {/* Loading */}
@@ -72,7 +104,14 @@ export default function NotificationsPage() {
 
         {/* List */}
         {notifications &&
-          notifications.map((item) => <NotificationCard key={item.id} item={item} />)}
+          notifications.map((item) => (
+            <NotificationCard
+              key={item.id}
+              item={item}
+              sending={openMutation.isPending && openMutation.variables === item.id}
+              onOpen={handleOpen}
+            />
+          ))}
       </Card>
     </section>
   );

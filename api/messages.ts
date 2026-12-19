@@ -1,25 +1,26 @@
 // Imports
 import api from "@/lib/axios";
-import type { Conversation, Message } from "@/types/message";
+import type { Conversation, Message, MessagesResponse } from "@/types/message";
 
-// Get conversations
-export async function getConversations() {
-  const res = await api.get<{ conversations: Conversation[] }>("/conversations");
+// Conversations
+export async function getConversations(signal?: AbortSignal) {
+  const res = await api.get<{ conversations: Conversation[] }>("/conversations", { signal });
   return res.data.conversations;
 }
 
-// Get messages of one chat
-export async function getMessages(userId: string) {
-  const res = await api.get<{ messages: Message[] }>(
-    `/conversations/${encodeURIComponent(userId)}/messages`,
+// Messages
+export async function getMessages(userId: string, markRead: boolean, signal?: AbortSignal) {
+  const res = await api.get<MessagesResponse>(
+    "/conversations/" + encodeURIComponent(userId) + "/messages",
+    { params: { read: markRead ? "1" : "0" }, signal },
   );
-  return res.data.messages;
+  return res.data;
 }
 
-// Send message
+// Send
 export async function sendMessage(userId: string, text: string) {
   const res = await api.post<{ message: Message }>(
-    `/conversations/${encodeURIComponent(userId)}/messages`,
+    "/conversations/" + encodeURIComponent(userId) + "/messages",
     { text },
   );
   return res.data.message;

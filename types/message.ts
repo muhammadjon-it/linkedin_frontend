@@ -17,7 +17,13 @@ export interface Message {
 }
 
 export interface Conversation {
+  conversationId: string;
   user: ChatUser;
   lastMessage: Message | null;
   unreadCount: number;
+}
+export interface MessagesResponse {
+  messages: Message[];
+  readChanged: boolean;
+  warning?: string;
 }
